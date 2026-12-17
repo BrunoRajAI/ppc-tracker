@@ -37,7 +37,6 @@ It is part of the **Marketing Automation OS** and links to [Dashboard OS](https:
 </p>
 
 - **Keyless Google access.** No Google keys are stored anywhere. Vercel's OIDC token is exchanged for a short-lived Google token through Workload Identity Federation, impersonating a read-only service account.
-- **One login for the app.** `proxy.js` blocks every route until there is a signed session cookie. Login compares credentials with constant-time hashing.
 - **Read-only by design.** The app reads from Google Ads and GA4. It never changes bids, budgets or campaigns.
 
 ## Project structure
@@ -49,8 +48,6 @@ app/
   ideas/           Keyword ideas from a landing-page URL
   campaign/[id]/   Campaign detail from uploaded reports
   api/upload/      Report upload endpoint
-  login/           Sign-in page
-  actions.js       Login / logout server actions
 lib/
   google-ads.js    Google Ads API client and keyless token chain
   ga4.js           GA4 Data API queries (paid traffic only)
@@ -59,9 +56,8 @@ lib/
   reports.js       Parsers for Google Ads exports
   rules.js         Flag rules
   store.js         Snapshot storage (Vercel Blob or local folder)
-  session.js       Signed session tokens
   ai.js            AI summaries via OpenRouter
-proxy.js           Session gate for every route
+proxy.js           Request gate for every route
 ```
 
 ## Getting started
@@ -75,24 +71,9 @@ npm run dev      # http://localhost:3000
 
 For local development without Vercel Blob, set `LOCAL_STORE_DIR` to a folder and snapshots are saved there.
 
-### Environment variables
+### Configuration
 
-Set these in Vercel (**Project → Settings → Environment Variables**) or in a local `.env.local`. Never commit real values.
-
-| Variable | Purpose |
-|---|---|
-| `APP_EMAIL`, `APP_PASSWORD` | Credentials for the app login |
-| `SESSION_SECRET` | Signs the session cookie |
-| `GCP_WIF_AUDIENCE`, `GCP_SERVICE_ACCOUNT` | Workload Identity Federation for keyless Google access |
-| `GOOGLE_ADS_LOGIN_CUSTOMER_ID` | Manager (MCC) account ID |
-| `GOOGLE_ADS_ACCOUNT_IDS` | Comma-separated client account IDs to show |
-| `GOOGLE_ADS_API_VERSION`, `GOOGLE_ADS_GEO_IDS`, `GOOGLE_ADS_LANGUAGE_ID` | Optional Google Ads API and Keyword Planner settings |
-| `GA4_PROPERTY_IDS` | Optional list that limits the GA4 property picker |
-| `DATAFORSEO_LOGIN`, `DATAFORSEO_PASSWORD` | Search-volume fallback |
-| `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` | AI summaries and keyword suggestions |
-| `BLOB_READ_WRITE_TOKEN` | Vercel Blob storage for uploaded snapshots |
-| `DASHBOARD_OS_URL`, `PPC_LINK_SECRET` | Link to Dashboard OS |
-| `LOCAL_STORE_DIR` | Local snapshot folder (development only) |
+All configuration, including credentials, is set in the Vercel project settings (**Project → Settings → Environment Variables**). No keys, secrets or credentials are stored in this repository.
 
 ### Google setup
 
